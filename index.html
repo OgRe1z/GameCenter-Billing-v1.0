@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Ogre">
+<title>Game1z Bills — Gaming Cafe Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6FC;
+  --card:rgba(255,255,255,0.72);
+  --card-border:rgba(255,255,255,0.85);
+  --primary:#2D2640;
+  --secondary:#8B85A0;
+  --label:#9E98B0;
+  --cyan:#00E5FF;
+  --violet:#B388FF;
+  --green:#00E676;
+  --amber:#FFD740;
+  --pink:#FF4081;
+  --cyan-glow:0 0 24px rgba(0,229,255,0.35);
+  --violet-glow:0 0 24px rgba(179,136,255,0.35);
+  --green-glow:0 0 18px rgba(0,230,118,0.4);
+  --amber-glow:0 0 18px rgba(255,215,64,0.45);
+  --pink-glow:0 0 18px rgba(255,64,129,0.4);
+  --radius:16px;
+  --radius-sm:10px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--primary);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+/* ── GRID PATTERN ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,0.06) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+/* ── NEON GLOW BLOBS ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 600px 600px at 15% 20%,rgba(179,136,255,0.22),transparent),
+    radial-gradient(ellipse 500px 500px at 80% 15%,rgba(0,229,255,0.18),transparent),
+    radial-gradient(ellipse 550px 550px at 60% 80%,rgba(0,230,118,0.14),transparent),
+    radial-gradient(ellipse 400px 400px at 25% 75%,rgba(0,229,255,0.12),transparent);
+}
+#app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:20px 20px 60px}
+/* ── TYPOGRAPHY ── */
+.font-orbitron{font-family:'Orbitron',sans-serif}
+.font-rajdhani{font-family:'Rajdhani',sans-serif}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.font-inter{font-family:'Inter',sans-serif}
+/* ── HEADER ── */
+.header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:18px 0 22px;border-bottom:1px solid rgba(0,229,255,0.12);margin-bottom:24px;
+}
+.brand{
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:2rem;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(0,229,255,0.3));
+}
+.brand-sub{font-family:'Rajdhani',sans-serif;font-size:0.85rem;color:var(--secondary);letter-spacing:1px;margin-top:2px}
+.header-actions{display:flex;gap:10px;align-items:center}
+/* ── BUTTONS ── */
+.btn{
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.95rem;
+  border:2px solid #fff;border-radius:var(--radius-sm);cursor:pointer;
+  padding:8px 18px;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;
+  text-transform:uppercase;letter-spacing:0.5px;
+}
+.btn:active{transform:scale(0.96)}
+.btn-green{background:var(--green);color:#1a1a2e;box-shadow:var(--green-glow)}
+.btn-green:hover{box-shadow:0 0 28px rgba(0,230,118,0.6)}
+.btn-amber{background:var(--amber);color:#1a1a2e;box-shadow:var(--amber-glow)}
+.btn-amber:hover{box-shadow:0 0 28px rgba(255,215,64,0.65)}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:var(--pink-glow)}
+.btn-pink:hover{box-shadow:0 0 28px rgba(255,64,129,0.6)}
+.btn-cyan{background:var(--cyan);color:#1a1a2e;box-shadow:var(--cyan-glow)}
+.btn-cyan:hover{box-shadow:0 0 28px rgba(0,229,255,0.6)}
+.btn-violet-outline{
+  background:transparent;color:var(--violet);border:2px solid var(--violet);
+  box-shadow:0 0 12px rgba(179,136,255,0.2);
+}
+.btn-violet-outline:hover{background:rgba(179,136,255,0.1);box-shadow:var(--violet-glow)}
+.btn-ghost{background:transparent;border:2px solid var(--label);color:var(--secondary)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:5px 12px;font-size:0.82rem}
+.btn-icon{
+  width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;font-size:1.1rem;
+}
+/* ── GLASS CARD ── */
+.glass{
+  background:var(--card);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1.5px solid var(--card-border);
+  border-radius:var(--radius);
+  box-shadow:0 4px 24px rgba(0,0,0,0.06);
+}
+.glass-glow-cyan{box-shadow:0 4px 24px rgba(0,0,0,0.06),var(--cyan-glow)}
+.glass-glow-violet{box-shadow:0 4px 24px rgba(0,0,0,0.06),var(--violet-glow)}
+.glass-glow-amber{box-shadow:0 4px 24px rgba(0,0,0,0.06),var(--amber-glow)}
+/* ── STATION GRID ── */
+.station-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+/* ── STATION CARD ── */
+.station-card{padding:20px;transition:box-shadow 0.3s,transform 0.2s;position:relative;overflow:hidden}
+.station-card:hover{transform:translateY(-2px)}
+.station-card.card-idle{border-color:rgba(255,255,255,0.6)}
+.station-card.card-active-pc{border-color:rgba(0,229,255,0.5);box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 20px rgba(0,229,255,0.2)}
+.station-card.card-active-console{border-color:rgba(179,136,255,0.5);box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 20px rgba(179,136,255,0.2)}
+.station-card.card-paused{border-color:rgba(255,215,64,0.5);box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 20px rgba(255,215,64,0.25)}
+/* pulse for active */
+@keyframes pulse-cyan{0%,100%{box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 16px rgba(0,229,255,0.2)}50%{box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 32px rgba(0,229,255,0.4)}}
+@keyframes pulse-violet{0%,100%{box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 16px rgba(179,136,255,0.2)}50%{box-shadow:0 4px 24px rgba(0,0,0,0.06),0 0 32px rgba(179,136,255,0.4)}}
+.station-card.card-active-pc{animation:pulse-cyan 2.5s ease-in-out infinite}
+.station-card.card-active-console{animation:pulse-violet 2.5s ease-in-out infinite}
+.station-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.station-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.25rem}
+.station-type-badge{
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.72rem;
+  padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;
+}
+.badge-pc{background:rgba(0,229,255,0.15);color:#0097a7;border:1px solid rgba(0,229,255,0.3)}
+.badge-console{background:rgba(179,136,255,0.15);color:#7c4dff;border:1px solid rgba(179,136,255,0.3)}
+.station-rate{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.rate-label{font-size:0.82rem;color:var(--label)}
+.rate-input{
+  font-family:'JetBrains Mono',monospace;font-weight:600;font-size:0.95rem;
+  width:70px;padding:4px 8px;border:1.5px solid rgba(0,229,255,0.25);border-radius:8px;
+  background:rgba(0,229,255,0.05);color:var(--primary);text-align:center;
+}
+.rate-input:disabled{opacity:0.5;cursor:not-allowed;background:rgba(0,0,0,0.03)}
+.rate-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 8px rgba(0,229,255,0.2)}
+.rate-unit{font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--secondary)}
+/* Timer display */
+.timer-display{
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:2rem;
+  text-align:center;padding:12px 0;letter-spacing:2px;
+  color:var(--primary);
+}
+.timer-display.timer-active-pc{color:#0097a7}
+.timer-display.timer-active-console{color:#7c4dff}
+.timer-display.timer-paused{color:#f9a825}
+.timer-label{text-align:center;font-size:0.78rem;color:var(--label);margin-bottom:4px}
+/* Running cost */
+.running-cost{
+  text-align:center;margin:8px 0 14px;
+  font-family:'JetBrains Mono',monospace;font-weight:600;font-size:1.1rem;
+  color:var(--primary);
+}
+.running-cost span{color:var(--secondary);font-size:0.82rem;font-weight:400}
+/* Game field */
+.game-field{margin-bottom:14px}
+.game-input{
+  font-family:'Inter',sans-serif;font-size:0.88rem;
+  width:100%;padding:7px 12px;border:1.5px solid rgba(179,136,255,0.25);border-radius:8px;
+  background:rgba(179,136,255,0.04);color:var(--primary);
+}
+.game-input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 8px rgba(179,136,255,0.15)}
+.game-input::placeholder{color:var(--label)}
+/* Idle fee warning */
+.idle-warning{
+  background:rgba(255,215,64,0.12);border:1px solid rgba(255,215,64,0.3);border-radius:var(--radius-sm);
+  padding:8px 12px;margin-bottom:12px;font-size:0.82rem;color:#e65100;
+  display:flex;align-items:center;gap:6px;
+}
+.idle-warning .fee-amount{font-family:'JetBrains Mono',monospace;font-weight:600}
+/* Station actions */
+.station-actions{display:flex;gap:8px;flex-wrap:wrap}
+.station-actions .btn{flex:1;justify-content:center;min-width:0}
+/* Remove station */
+.remove-station{
+  position:absolute;top:10px;right:10px;width:24px;height:24px;
+  border-radius:50%;border:none;background:rgba(0,0,0,0.05);cursor:pointer;
+  font-size:0.9rem;color:var(--label);display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.remove-station:hover{background:rgba(255,64,129,0.15);color:var(--pink)}
+/* Status indicator dot */
+.status-dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;
+}
+.dot-idle{background:var(--label)}
+.dot-active-pc{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.dot-active-console{background:var(--violet);box-shadow:0 0 6px var(--violet)}
+.dot-paused{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+/* ── MODALS ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;background:rgba(30,25,50,0.45);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal{
+  background:rgba(255,255,255,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1.5px solid rgba(255,255,255,0.9);border-radius:20px;
+  box-shadow:0 8px 48px rgba(0,0,0,0.12),0 0 24px rgba(0,229,255,0.08);
+  max-width:440px;width:100%;padding:28px 28px 24px;position:relative;
+  animation:modalIn 0.25s ease-out;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(0.97)}to{opacity:1;transform:none}}
+.modal-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:18px;color:var(--primary)}
+.modal-close{
+  position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;
+  border:none;background:rgba(0,0,0,0.06);cursor:pointer;font-size:1rem;color:var(--secondary);
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.modal-close:hover{background:rgba(255,64,129,0.12);color:var(--pink)}
+/* Form fields */
+.field{margin-bottom:16px}
+.field-label{display:block;font-size:0.82rem;color:var(--label);margin-bottom:5px;font-weight:500}
+.field-input{
+  font-family:'Inter',sans-serif;font-size:0.92rem;
+  width:100%;padding:9px 14px;border:1.5px solid rgba(0,229,255,0.2);border-radius:10px;
+  background:rgba(0,229,255,0.03);color:var(--primary);
+}
+.field-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,0.15)}
+select.field-input{cursor:pointer;appearance:auto}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+/* ── RECEIPT ── */
+.receipt-station{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:16px}
+.receipt-game{font-size:0.88rem;color:var(--secondary);margin-bottom:16px}
+.receipt-table{width:100%;border-collapse:collapse;margin-bottom:18px}
+.receipt-table td{padding:7px 0;font-size:0.9rem}
+.receipt-table td:first-child{color:var(--secondary);font-size:0.85rem}
+.receipt-table td:last-child{font-family:'JetBrains Mono',monospace;font-weight:600;text-align:right}
+.receipt-table tr.total-row td{border-top:1.5px solid rgba(0,229,255,0.2);padding-top:12px;font-size:1.05rem}
+.receipt-table tr.total-row td:last-child{color:var(--primary);font-size:1.2rem}
+.receipt-idle-row td{color:#e65100}
+.receipt-actions{display:flex;gap:10px;justify-content:flex-end}
+/* ── HISTORY PANEL ── */
+.history-toggle{margin-bottom:20px}
+.history-panel{
+  background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1.5px solid var(--card-border);border-radius:var(--radius);
+  padding:24px;margin-bottom:24px;display:none;
+}
+.history-panel.show{display:block}
+.history-stats{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.stat-card{
+  flex:1;min-width:140px;padding:14px 18px;
+  background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.12);border-radius:var(--radius-sm);
+}
+.stat-card .stat-label{font-size:0.78rem;color:var(--label);margin-bottom:4px}
+.stat-card .stat-value{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.3rem;color:var(--primary)}
+.history-table-wrap{overflow-x:auto}
+.history-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+.history-table th{
+  font-family:'Rajdhani',sans-serif;font-weight:600;text-align:left;
+  padding:10px 8px;border-bottom:2px solid rgba(0,229,255,0.12);
+  color:var(--secondary);font-size:0.82rem;text-transform:uppercase;letter-spacing:0.5px;
+  white-space:nowrap;
+}
+.history-table td{
+  padding:10px 8px;border-bottom:1px solid rgba(0,0,0,0.04);
+  white-space:nowrap;
+}
+.history-table td.mono{font-family:'JetBrains Mono',monospace;font-weight:600}
+.history-table tr:hover{background:rgba(0,229,255,0.03)}
+.no-history{text-align:center;color:var(--label);padding:30px;font-style:italic}
+/* ── SESSION MANAGER ── */
+.history-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.history-toolbar .btn{font-size:0.82rem;padding:6px 14px}
+.filter-select{
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.85rem;
+  padding:6px 12px;border:1.5px solid rgba(0,229,255,0.2);border-radius:8px;
+  background:rgba(0,229,255,0.03);color:var(--primary);cursor:pointer;
+}
+.filter-select:focus{outline:none;border-color:var(--cyan)}
+.session-delete-btn{
+  background:none;border:none;cursor:pointer;color:var(--label);font-size:0.85rem;
+  padding:4px 6px;border-radius:4px;transition:all 0.15s;
+}
+.session-delete-btn:hover{color:var(--pink);background:rgba(255,64,129,0.1)}
+.per-station-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.per-station-chip{
+  display:flex;align-items:center;gap:6px;padding:6px 12px;
+  border-radius:20px;font-size:0.8rem;
+  background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);
+}
+.per-station-chip .chip-name{font-family:'Rajdhani',sans-serif;font-weight:600}
+.per-station-chip .chip-count{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--cyan)}
+.per-station-chip .chip-rev{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--secondary)}
+.per-station-chip.chip-pc{border-color:rgba(0,229,255,0.2)}
+.per-station-chip.chip-console{border-color:rgba(179,136,255,0.2);background:rgba(179,136,255,0.05)}
+/* ── ADD STATION MODAL ── */
+.type-toggle{display:flex;gap:0;margin-bottom:16px;border:1.5px solid rgba(0,229,255,0.2);border-radius:10px;overflow:hidden}
+.type-toggle-btn{
+  flex:1;padding:10px;text-align:center;cursor:pointer;
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.92rem;
+  border:none;background:transparent;color:var(--secondary);transition:all 0.2s;
+}
+.type-toggle-btn.active-pc{background:rgba(0,229,255,0.15);color:#0097a7}
+.type-toggle-btn.active-console{background:rgba(179,136,255,0.15);color:#7c4dff}
+.type-toggle-btn:hover{background:rgba(0,0,0,0.04)}
+/* ── SETTINGS MODAL ── */
+.settings-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.settings-row .field{margin-bottom:0;flex:1}
+/* ── FOOTER ── */
+.footer{
+  text-align:center;padding:24px 0 0;font-size:0.78rem;color:var(--label);
+  border-top:1px solid rgba(0,229,255,0.08);margin-top:30px;
+}
+.footer strong{color:var(--violet);font-family:'Rajdhani',sans-serif}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,0.2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,0.35)}
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .brand{font-size:1.4rem}
+  .station-grid{grid-template-columns:1fr}
+  .modal{padding:20px 18px 18px}
+  .header{flex-direction:column;align-items:flex-start}
+}
+/* Pause overlay stripe */
+.paused-stripe{
+  position:absolute;top:0;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--amber),var(--amber) 24px,rgba(255,215,64,0.3) 24px,rgba(255,215,64,0.3) 48px);
+  background-size:48px 4px;
+  animation:stripe-move 1.5s linear infinite;
+}
+@keyframes stripe-move{0%{background-position:0 0}100%{background-position:48px 0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="brand">GAME1Z BILLS</div>
+      <div class="brand-sub">Gaming Cafe Billing &middot; by Ogre</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-violet-outline" onclick="openAddStationModal()">+ Add Station</button>
+      <button class="btn btn-ghost" id="historyToggleBtn" onclick="toggleHistory()">
+        &#9776; History
+      </button>
+      <button class="btn btn-icon btn-ghost" onclick="openSettingsModal()" title="Settings">&#9881;</button>
+    </div>
+  </header>
+
+  <!-- HISTORY PANEL -->
+  <div class="history-panel" id="historyPanel">
+    <div class="history-stats">
+      <div class="stat-card">
+        <div class="stat-label">Today's Sessions</div>
+        <div class="stat-value" id="todaySessions">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Revenue</div>
+        <div class="stat-value" id="todayRevenue">&#8377;0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">All-Time Sessions</div>
+        <div class="stat-value" id="allTimeSessions">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">All-Time Revenue</div>
+        <div class="stat-value" id="allTimeRevenue">&#8377;0</div>
+      </div>
+    </div>
+    <div class="per-station-stats" id="perStationStats"></div>
+    <div class="history-toolbar">
+      <select class="filter-select" id="historyFilter" onchange="renderHistory()">
+        <option value="all">All Stations</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="exportSessionsCSV()">&#11015; Export CSV</button>
+      <button class="btn btn-ghost btn-sm" style="border-color:rgba(255,64,129,0.3);color:#e65100" onclick="confirmClearHistory()">&#128465; Clear All</button>
+    </div>
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Station</th><th>Type</th><th>Game</th>
+            <th>Duration</th><th>Rate</th><th>Time &#8377;</th><th>Idle &#8377;</th><th>Total &#8377;</th>
+            <th>Started</th><th>Ended</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <div class="no-history" id="noHistory">No sessions recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- STATIONS GRID -->
+  <div class="station-grid" id="stationGrid"></div>
+
+  <!-- FOOTER -->
+  <div class="footer">Built with <strong>&hearts;</strong> by <strong>Ogre</strong></div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- ADD STATION -->
+<div class="modal-overlay" id="addStationModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addStationModal')">&times;</button>
+    <div class="modal-title">Add Station</div>
+    <div class="field">
+      <label class="field-label">Station Name</label>
+      <input class="field-input" id="newStationName" placeholder="e.g. PC-03" maxlength="20" autocomplete="off">
+    </div>
+    <div class="field">
+      <label class="field-label">Type</label>
+      <div class="type-toggle">
+        <button class="type-toggle-btn active-pc" id="typeBtnPC" onclick="setNewType('PC')">PC</button>
+        <button class="type-toggle-btn" id="typeBtnConsole" onclick="setNewType('Console')">Console</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Rate (&#8377;/minute)</label>
+      <input class="field-input font-mono" id="newStationRate" type="number" min="0.5" step="0.5" value="1">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-ghost" onclick="closeModal('addStationModal')">Cancel</button>
+      <button class="btn btn-cyan" onclick="addStation()">Add Station</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settingsModal')">&times;</button>
+    <div class="modal-title">&#9881; Settings</div>
+    <div class="settings-row">
+      <div class="field">
+        <label class="field-label">Grace Period (minutes)</label>
+        <input class="field-input font-mono" id="settingGrace" type="number" min="1" step="1">
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="field">
+        <label class="field-label">Idle / Holding Fee (&#8377;)</label>
+        <input class="field-input font-mono" id="settingFee" type="number" min="0" step="1">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-ghost" onclick="closeModal('settingsModal')">Cancel</button>
+      <button class="btn btn-cyan" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+    <div class="modal-title">Receipt</div>
+    <div id="receiptContent"></div>
+    <div class="receipt-actions">
+      <button class="btn btn-cyan" onclick="closeModal('receiptModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM REMOVE -->
+<div class="modal-overlay" id="confirmRemoveModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('confirmRemoveModal')">&times;</button>
+    <div class="modal-title">Remove Station</div>
+    <p id="confirmRemoveMsg" style="margin-bottom:20px;color:var(--secondary);font-size:0.92rem"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('confirmRemoveModal')">Cancel</button>
+      <button class="btn btn-pink" id="confirmRemoveBtn">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM CLEAR HISTORY -->
+<div class="modal-overlay" id="confirmClearModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('confirmClearModal')">&times;</button>
+    <div class="modal-title">Clear Session History</div>
+    <p style="margin-bottom:20px;color:var(--secondary);font-size:0.92rem">Delete all recorded sessions? This cannot be undone and will permanently remove all billing history.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('confirmClearModal')">Cancel</button>
+      <button class="btn btn-pink" onclick="clearAllHistory()">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   Game1z Bills — Gaming Cafe Billing App
+   Author: Ogre
+   ════════════════════════════════════════════ */
+
+// ── Storage Helpers ──
+const KEYS = { stations: 'game1z_stations', sessions: 'game1z_sessions', settings: 'game1z_settings' };
+
+function loadJSON(key, fallback) {
+  try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fallback; }
+  catch(e) { console.warn('Storage read error for', key, e); return fallback; }
+}
+function saveJSON(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); }
+  catch(e) { console.warn('Storage write error for', key, e); }
+}
+
+// ── State ──
+let stations = loadJSON(KEYS.stations, null);
+let sessions = loadJSON(KEYS.sessions, []);
+let settings = loadJSON(KEYS.settings, { gracePeriod: 15, idleFee: 20 });
+let newStationType = 'PC';
+let tickInterval = null;
+
+// Seed default stations on first run
+if (!stations) {
+  stations = [
+    { id: genId(), name: 'PC-01', type: 'PC', rate: 1, status: 'idle', game: '', session: null },
+    { id: genId(), name: 'PC-02', type: 'PC', rate: 1, status: 'idle', game: '', session: null },
+    { id: genId(), name: 'PS5-01', type: 'Console', rate: 1.5, status: 'idle', game: '', session: null },
+    { id: genId(), name: 'Xbox-01', type: 'Console', rate: 1.5, status: 'idle', game: '', session: null },
+  ];
+  persistStations();
+}
+
+// ── Migrate stations loaded from storage that may have active/paused sessions ──
+// If the page was closed while a session was running, those sessions are now stale.
+// We reset them to idle so the user can start fresh.
+for (const st of stations) {
+  if (st.status === 'active' || st.status === 'paused') {
+    console.info('Resetting stale session for', st.name);
+    st.status = 'idle';
+    st.session = null;
+  }
+}
+persistStations();
+
+function genId() { return 'st_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function persistStations() { saveJSON(KEYS.stations, stations); }
+function persistSessions() { saveJSON(KEYS.sessions, sessions); }
+function persistSettings() { saveJSON(KEYS.settings, settings); }
+
+// ── Indian Number Formatting ──
+function fmtINR(n) {
+  const num = Math.round(n);
+  if (num < 0) return '-' + fmtINR(-num);
+  if (num < 1000) return '\u20B9' + num;
+  const s = num.toString();
+  let result = s.slice(-3);
+  let rest = s.slice(0, -3);
+  while (rest.length > 0) {
+    const take = Math.min(2, rest.length);
+    result = rest.slice(rest.length - take) + ',' + result;
+    rest = rest.slice(0, rest.length - take);
+  }
+  return '\u20B9' + result;
+}
+
+function fmtDuration(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+}
+function pad2(n) { return n.toString().padStart(2, '0'); }
+
+function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+function fmtDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// ── Billing Logic ──
+function calcBillableMinutes(elapsedMs) {
+  return Math.ceil(elapsedMs / 60000);
+}
+
+function getElapsedMs(station) {
+  if (!station || !station.session) return 0;
+  let elapsed = 0;
+  const segs = station.session.segments || [];
+  for (const seg of segs) {
+    const segEnd = seg.end || Date.now();
+    elapsed += segEnd - seg.start;
+  }
+  return Math.max(0, elapsed);
+}
+
+function getPauseElapsedMs(station) {
+  if (!station || !station.session || station.status !== 'paused') return 0;
+  // The pause started when the last segment ended
+  const segs = station.session.segments || [];
+  const lastSeg = segs[segs.length - 1];
+  if (lastSeg && lastSeg.end) {
+    return Date.now() - lastSeg.end;
+  }
+  return 0;
+}
+
+function isIdleFeeTriggered(station) {
+  if (station.status === 'paused') {
+    return getPauseElapsedMs(station) > settings.gracePeriod * 60000;
+  }
+  // Check if any idle event was recorded from a previous pause
+  if (station.session && station.session.idleEvents && station.session.idleEvents.length > 0) {
+    return true;
+  }
+  return false;
+}
+
+// ── Session Lifecycle ──
+function startSession(stationId) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st || st.status !== 'idle') return;
+  st.status = 'active';
+  st.session = {
+    startTs: Date.now(),
+    segments: [{ start: Date.now(), end: null }],
+    idleEvents: [],
+  };
+  persistStations();
+  renderAll();
+}
+
+function pauseSession(stationId) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st || st.status !== 'active') return;
+  st.status = 'paused';
+  // Close the current active segment
+  const segs = st.session.segments;
+  segs[segs.length - 1].end = Date.now();
+  st.session.pauseStartTs = Date.now();
+  if (!st.session.idleEvents) st.session.idleEvents = [];
+  persistStations();
+  renderAll();
+}
+
+function resumeSession(stationId) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st || st.status !== 'paused') return;
+  st.status = 'active';
+  // Start a new segment
+  st.session.segments.push({ start: Date.now(), end: null });
+  delete st.session.pauseStartTs;
+  persistStations();
+  renderAll();
+}
+
+function stopSession(stationId) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st || (st.status !== 'active' && st.status !== 'paused')) return;
+
+  // Close any open segment
+  const segs = st.session.segments;
+  if (segs[segs.length - 1].end === null || segs[segs.length - 1].end === undefined) {
+    segs[segs.length - 1].end = Date.now();
+  }
+
+  const elapsedMs = getElapsedMs(st);
+  const billableMin = calcBillableMinutes(elapsedMs);
+  const timeCharge = billableMin * st.rate;
+
+  // Determine idle fee: flat fee applies if any pause crossed grace
+  let idleFee = 0;
+  if (isIdleFeeTriggered(st)) {
+    idleFee = settings.idleFee;
+  }
+
+  const total = timeCharge + idleFee;
+
+  const record = {
+    id: 'ses_' + Math.random().toString(36).slice(2, 10),
+    stationName: st.name,
+    stationType: st.type,
+    game: st.game || '-',
+    rate: st.rate,
+    durationMs: elapsedMs,
+    billableMin: billableMin,
+    timeCharge: timeCharge,
+    idleFee: idleFee,
+    total: total,
+    startTs: st.session.startTs,
+    endTs: Date.now(),
+  };
+
+  sessions.push(record);
+  persistSessions();
+
+  // Show receipt
+  showReceipt(record);
+
+  // Reset station
+  st.status = 'idle';
+  st.session = null;
+  st.game = '';
+  persistStations();
+  renderAll();
+}
+
+// ── Rate Edit ──
+function updateRate(stationId, val) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st || st.status !== 'idle') return;
+  const v = parseFloat(val);
+  if (isNaN(v) || v <= 0) return;
+  st.rate = v;
+  persistStations();
+}
+
+// ── Game Edit ──
+function updateGame(stationId, val) {
+  const st = stations.find(s => s.id === stationId);
+  if (!st) return;
+  st.game = val.trim();
+  persistStations();
+}
+
+// ── Add/Remove Station ──
+function openAddStationModal() {
+  document.getElementById('newStationName').value = '';
+  document.getElementById('newStationRate').value = '1';
+  newStationType = 'PC';
+  updateTypeToggle();
+  openModal('addStationModal');
+  setTimeout(function() { document.getElementById('newStationName').focus(); }, 120);
+}
+
+function setNewType(type) {
+  newStationType = type;
+  updateTypeToggle();
+}
+
+function updateTypeToggle() {
+  const pcBtn = document.getElementById('typeBtnPC');
+  const conBtn = document.getElementById('typeBtnConsole');
+  pcBtn.className = 'type-toggle-btn' + (newStationType === 'PC' ? ' active-pc' : '');
+  conBtn.className = 'type-toggle-btn' + (newStationType === 'Console' ? ' active-console' : '');
+  document.getElementById('newStationRate').value = newStationType === 'PC' ? '1' : '1.5';
+}
+
+function addStation() {
+  const name = document.getElementById('newStationName').value.trim();
+  if (!name) { document.getElementById('newStationName').focus(); return; }
+  if (stations.some(function(s) { return s.name.toLowerCase() === name.toLowerCase(); })) {
+    alert('A station with this name already exists.');
+    return;
+  }
+  const rate = parseFloat(document.getElementById('newStationRate').value) || 1;
+  stations.push({
+    id: genId(), name: name, type: newStationType, rate: Math.max(0.5, rate),
+    status: 'idle', game: '', session: null,
+  });
+  persistStations();
+  closeModal('addStationModal');
+  renderAll();
+}
+
+function confirmRemoveStation(stationId) {
+  const st = stations.find(function(s) { return s.id === stationId; });
+  if (!st) return;
+  if (st.status !== 'idle') {
+    alert('Cannot remove a station with an active or paused session. Stop the session first.');
+    return;
+  }
+  document.getElementById('confirmRemoveMsg').textContent =
+    'Remove "' + st.name + '"? This cannot be undone.';
+  var btn = document.getElementById('confirmRemoveBtn');
+  btn.onclick = function() {
+    stations = stations.filter(function(s) { return s.id !== stationId; });
+    persistStations();
+    closeModal('confirmRemoveModal');
+    renderAll();
+  };
+  openModal('confirmRemoveModal');
+}
+
+// ── Settings ──
+function openSettingsModal() {
+  document.getElementById('settingGrace').value = settings.gracePeriod;
+  document.getElementById('settingFee').value = settings.idleFee;
+  openModal('settingsModal');
+}
+
+function saveSettings() {
+  const g = parseInt(document.getElementById('settingGrace').value) || 15;
+  const f = parseInt(document.getElementById('settingFee').value) || 20;
+  settings.gracePeriod = Math.max(1, g);
+  settings.idleFee = Math.max(0, f);
+  persistSettings();
+  closeModal('settingsModal');
+  renderAll();
+}
+
+// ── Modal Helpers ──
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(function(ov) {
+  ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('show'); });
+});
+
+// ── Receipt ──
+function showReceipt(rec) {
+  const durStr = fmtDuration(rec.durationMs);
+  const idleRow = rec.idleFee > 0
+    ? '<tr class="receipt-idle-row"><td>Idle / Holding Fee</td><td>' + fmtINR(rec.idleFee) + '</td></tr>'
+    : '';
+  const gameLine = (rec.game && rec.game !== '-')
+    ? '<div class="receipt-game">Playing: <strong>' + escHtml(rec.game) + '</strong></div>'
+    : '';
+  document.getElementById('receiptContent').innerHTML =
+    '<div class="receipt-station">' +
+      '<span class="status-dot ' + (rec.stationType === 'PC' ? 'dot-active-pc' : 'dot-active-console') + '"></span> ' +
+      escHtml(rec.stationName) +
+      ' <span class="badge-' + (rec.stationType === 'PC' ? 'pc' : 'console') + ' station-type-badge" style="vertical-align:middle;margin-left:6px">' + rec.stationType + '</span>' +
+    '</div>' +
+    gameLine +
+    '<table class="receipt-table">' +
+      '<tr><td>Duration</td><td>' + durStr + '</td></tr>' +
+      '<tr><td>Billable Minutes</td><td>' + rec.billableMin + ' min</td></tr>' +
+      '<tr><td>Rate</td><td>' + fmtINR(rec.rate) + '/min</td></tr>' +
+      '<tr><td>Time Charge</td><td>' + fmtINR(rec.timeCharge) + '</td></tr>' +
+      idleRow +
+      '<tr class="total-row"><td><strong>Total</strong></td><td>' + fmtINR(rec.total) + '</td></tr>' +
+    '</table>' +
+    '<div style="font-size:0.78rem;color:var(--label)">' +
+      'Started: ' + fmtTime(rec.startTs) + ' &middot; Ended: ' + fmtTime(rec.endTs) +
+    '</div>';
+  openModal('receiptModal');
+}
+
+function escHtml(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ── History ──
+var historyFilterValue = 'all';
+
+function toggleHistory() {
+  var panel = document.getElementById('historyPanel');
+  panel.classList.toggle('show');
+  if (panel.classList.contains('show')) {
+    populateFilterOptions();
+    renderHistory();
+  }
+}
+
+function populateFilterOptions() {
+  var select = document.getElementById('historyFilter');
+  // Gather unique station names from sessions
+  var stationNames = [];
+  var seen = {};
+  for (var i = 0; i < sessions.length; i++) {
+    var n = sessions[i].stationName;
+    if (!seen[n]) { seen[n] = true; stationNames.push(n); }
+  }
+  stationNames.sort();
+  var html = '<option value="all">All Stations</option>';
+  for (var j = 0; j < stationNames.length; j++) {
+    html += '<option value="' + escHtml(stationNames[j]) + '"' + (historyFilterValue === stationNames[j] ? ' selected' : '') + '>' + escHtml(stationNames[j]) + '</option>';
+  }
+  select.innerHTML = html;
+  select.value = historyFilterValue;
+}
+
+function renderHistory() {
+  // Read filter
+  var filterEl = document.getElementById('historyFilter');
+  historyFilterValue = filterEl ? filterEl.value : 'all';
+
+  // Filter sessions
+  var filtered = historyFilterValue === 'all'
+    ? sessions
+    : sessions.filter(function(s) { return s.stationName === historyFilterValue; });
+
+  var now = new Date();
+  var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  var todayAll = sessions.filter(function(s) { return s.startTs >= todayStart; });
+  var todayRev = todayAll.reduce(function(a, s) { return a + s.total; }, 0);
+  var allRev = sessions.reduce(function(a, s) { return a + s.total; }, 0);
+
+  document.getElementById('todaySessions').textContent = todayAll.length;
+  document.getElementById('todayRevenue').textContent = fmtINR(todayRev);
+  document.getElementById('allTimeSessions').textContent = sessions.length;
+  document.getElementById('allTimeRevenue').textContent = fmtINR(allRev);
+
+  // Per-station stats
+  renderPerStationStats();
+
+  var body = document.getElementById('historyBody');
+  var noHist = document.getElementById('noHistory');
+
+  if (filtered.length === 0) {
+    body.innerHTML = '';
+    noHist.style.display = 'block';
+    noHist.textContent = sessions.length === 0 ? 'No sessions recorded yet.' : 'No sessions found for this filter.';
+    return;
+  }
+  noHist.style.display = 'none';
+
+  // Show newest first
+  var sorted = filtered.slice().reverse();
+  body.innerHTML = sorted.map(function(s, ri) {
+    var globalIdx = sessions.indexOf(s);
+    return '<tr>' +
+      '<td class="mono">' + (filtered.length - ri) + '</td>' +
+      '<td><strong class="font-rajdhani">' + escHtml(s.stationName) + '</strong></td>' +
+      '<td><span class="badge-' + (s.stationType === 'PC' ? 'pc' : 'console') + ' station-type-badge">' + s.stationType + '</span></td>' +
+      '<td>' + escHtml(s.game) + '</td>' +
+      '<td class="mono">' + fmtDuration(s.durationMs) + '</td>' +
+      '<td class="mono">' + fmtINR(s.rate) + '/m</td>' +
+      '<td class="mono">' + fmtINR(s.timeCharge) + '</td>' +
+      '<td class="mono"' + (s.idleFee > 0 ? ' style="color:#e65100"' : '') + '>' + (s.idleFee > 0 ? fmtINR(s.idleFee) : '-') + '</td>' +
+      '<td class="mono"><strong>' + fmtINR(s.total) + '</strong></td>' +
+      '<td>' + fmtTime(s.startTs) + '</td>' +
+      '<td>' + fmtTime(s.endTs) + '</td>' +
+      '<td><button class="session-delete-btn" onclick="deleteSession(' + globalIdx + ')" title="Delete session">&times;</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderPerStationStats() {
+  var container = document.getElementById('perStationStats');
+  if (!container) return;
+
+  // Build per-station aggregates from all sessions (not filtered)
+  var stats = {};
+  for (var i = 0; i < sessions.length; i++) {
+    var s = sessions[i];
+    var key = s.stationName;
+    if (!stats[key]) stats[key] = { name: s.stationName, type: s.stationType, count: 0, revenue: 0 };
+    stats[key].count++;
+    stats[key].revenue += s.total;
+  }
+  var arr = Object.keys(stats).map(function(k) { return stats[k]; });
+  arr.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
+  if (arr.length === 0) { container.innerHTML = ''; return; }
+
+  container.innerHTML = arr.map(function(st) {
+    return '<div class="per-station-chip chip-' + (st.type === 'PC' ? 'pc' : 'console') + '">' +
+      '<span class="chip-name">' + escHtml(st.name) + '</span>' +
+      '<span class="chip-count">' + st.count + '</span>' +
+      '<span class="chip-rev">' + fmtINR(st.revenue) + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function deleteSession(index) {
+  if (index < 0 || index >= sessions.length) return;
+  var s = sessions[index];
+  if (!confirm('Delete session for ' + s.stationName + ' (' + fmtINR(s.total) + ')?')) return;
+  sessions.splice(index, 1);
+  persistSessions();
+  populateFilterOptions();
+  renderHistory();
+}
+
+function confirmClearHistory() {
+  if (sessions.length === 0) { alert('No sessions to clear.'); return; }
+  openModal('confirmClearModal');
+}
+
+function clearAllHistory() {
+  sessions = [];
+  persistSessions();
+  historyFilterValue = 'all';
+  closeModal('confirmClearModal');
+  populateFilterOptions();
+  renderHistory();
+}
+
+function exportSessionsCSV() {
+  if (sessions.length === 0) { alert('No sessions to export.'); return; }
+  var header = '#,Station,Type,Game,Duration,Rate,TimeCharge,IdleFee,Total,Started,Ended';
+  var rows = sessions.map(function(s, i) {
+    return [
+      i + 1,
+      '"' + s.stationName.replace(/"/g, '""') + '"',
+      s.stationType,
+      '"' + s.game.replace(/"/g, '""') + '"',
+      fmtDuration(s.durationMs),
+      s.rate,
+      s.timeCharge,
+      s.idleFee,
+      s.total,
+      fmtDate(s.startTs) + ' ' + fmtTime(s.startTs),
+      fmtDate(s.endTs) + ' ' + fmtTime(s.endTs),
+    ].join(',');
+  });
+  var csv = header + '\n' + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'game1z-sessions-' + fmtDate(Date.now()).replace(/\s/g, '-') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ── Render Stations ──
+function renderAll() {
+  renderStations();
+  renderHistory();
+}
+
+function renderStations() {
+  var grid = document.getElementById('stationGrid');
+  grid.innerHTML = stations.map(function(st) { return renderStationCard(st); }).join('');
+}
+
+function renderStationCard(st) {
+  var isPC = st.type === 'PC';
+  var isActive = st.status === 'active';
+  var isPaused = st.status === 'paused';
+  var isIdle = st.status === 'idle';
+
+  // Card class
+  var cardClass = 'station-card glass';
+  if (isIdle) cardClass += ' card-idle';
+  else if (isActive && isPC) cardClass += ' card-active-pc';
+  else if (isActive && !isPC) cardClass += ' card-active-console';
+  else if (isPaused) cardClass += ' card-paused';
+
+  // Status dot
+  var dotClass = 'status-dot dot-idle';
+  if (isActive && isPC) dotClass = 'status-dot dot-active-pc';
+  else if (isActive && !isPC) dotClass = 'status-dot dot-active-console';
+  else if (isPaused) dotClass = 'status-dot dot-paused';
+
+  // Timer
+  var timerMs = 0;
+  var timerLabel = '';
+  var timerClass = '';
+  if (isActive) {
+    timerMs = getElapsedMs(st);
+    timerLabel = 'SESSION TIME';
+    timerClass = isPC ? 'timer-active-pc' : 'timer-active-console';
+  } else if (isPaused) {
+    timerMs = getElapsedMs(st);
+    timerLabel = 'PAUSED - ELAPSED';
+    timerClass = 'timer-paused';
+  }
+
+  // Running cost
+  var runningCostHtml = '';
+  if (isActive || isPaused) {
+    var elapsed = getElapsedMs(st);
+    var mins = calcBillableMinutes(elapsed);
+    var cost = mins * st.rate;
+    runningCostHtml = '<div class="running-cost" data-role="running-cost"><span>Running </span>' + fmtINR(cost) + '</div>';
+  }
+
+  // Idle fee warning
+  var idleWarningHtml = '';
+  if (isPaused) {
+    var pauseElapsed = getPauseElapsedMs(st);
+    var graceMs = settings.gracePeriod * 60000;
+    if (pauseElapsed > graceMs) {
+      idleWarningHtml =
+        '<div class="idle-warning" data-role="idle-warning">' +
+          '<span>&#9888;</span> Idle fee active! <span class="fee-amount">' + fmtINR(settings.idleFee) + '</span> will be added. ' +
+          '<span class="font-mono" style="margin-left:auto">' + fmtDuration(pauseElapsed - graceMs) + ' over grace</span>' +
+        '</div>';
+    } else {
+      var remaining = graceMs - pauseElapsed;
+      idleWarningHtml =
+        '<div class="idle-warning" data-role="idle-warning" style="background:rgba(0,229,255,0.06);border-color:rgba(0,229,255,0.2);color:var(--secondary)">' +
+          '<span>&#9203;</span> Grace period: <span class="font-mono">' + fmtDuration(remaining) + '</span> remaining before idle fee.' +
+        '</div>';
+    }
+  }
+
+  // Pause stripe
+  var pauseStripe = isPaused ? '<div class="paused-stripe"></div>' : '';
+
+  // Game field - only show if active, paused, or game is set
+  var showGame = isActive || isPaused || st.game;
+  var gameHtml = showGame
+    ? '<div class="game-field">' +
+        '<input class="game-input" placeholder="Currently playing..." value="' + escHtml(st.game) + '" ' +
+          'oninput="updateGame(\'' + st.id + '\', this.value)">' +
+      '</div>'
+    : '';
+
+  // Rate field
+  var rateDisabled = !isIdle;
+  var rateHtml =
+    '<div class="station-rate">' +
+      '<span class="rate-label">Rate:</span>' +
+      '<span class="rate-unit">\u20B9</span>' +
+      '<input class="rate-input" type="number" min="0.5" step="0.5" value="' + st.rate + '" ' +
+        'onchange="updateRate(\'' + st.id + '\', this.value)" ' + (rateDisabled ? 'disabled' : '') + '>' +
+      '<span class="rate-unit">/min</span>' +
+    '</div>';
+
+  // Action buttons
+  var actionsHtml = '';
+  if (isIdle) {
+    actionsHtml = '<button class="btn btn-green" onclick="startSession(\'' + st.id + '\')">&#9654; Start</button>';
+  } else if (isActive) {
+    actionsHtml =
+      '<button class="btn btn-amber" onclick="pauseSession(\'' + st.id + '\')">&#9208; Pause</button>' +
+      '<button class="btn btn-pink" onclick="stopSession(\'' + st.id + '\')">&#9209; Stop &amp; Bill</button>';
+  } else if (isPaused) {
+    actionsHtml =
+      '<button class="btn btn-green" onclick="resumeSession(\'' + st.id + '\')">&#9654; Resume</button>' +
+      '<button class="btn btn-pink" onclick="stopSession(\'' + st.id + '\')">&#9209; Stop &amp; Bill</button>';
+  }
+
+  // Pause timer display
+  var pauseTimerHtml = '';
+  if (isPaused) {
+    var pe = getPauseElapsedMs(st);
+    pauseTimerHtml =
+      '<div style="text-align:center;margin-bottom:4px" data-role="pause-duration">' +
+        '<div style="font-size:0.72rem;color:var(--label)">PAUSE DURATION</div>' +
+        '<div class="font-mono" style="font-weight:600;font-size:1rem;color:#f9a825">' + fmtDuration(pe) + '</div>' +
+      '</div>';
+  }
+
+  // Idle fee badge for active stations that have a previous idle event
+  var idleBadgeHtml = '';
+  if (isActive && st.session && st.session.idleEvents && st.session.idleEvents.length > 0) {
+    idleBadgeHtml =
+      '<div style="text-align:center;margin-bottom:8px">' +
+        '<span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;background:rgba(255,215,64,0.12);color:#e65100;border:1px solid rgba(255,215,64,0.3)">' +
+          '&#9888; Idle fee ' + fmtINR(settings.idleFee) + ' pending from previous pause' +
+        '</span>' +
+      '</div>';
+  }
+
+  return (
+    '<div class="' + cardClass + '" id="card-' + st.id + '">' +
+      pauseStripe +
+      '<button class="remove-station" onclick="confirmRemoveStation(\'' + st.id + '\')" title="Remove station" ' + (!isIdle ? 'style="opacity:0.3;pointer-events:none"' : '') + '>&times;</button>' +
+      '<div class="station-top">' +
+        '<div class="station-name"><span class="' + dotClass + '"></span>' + escHtml(st.name) + '</div>' +
+        '<span class="station-type-badge badge-' + (isPC ? 'pc' : 'console') + '">' + st.type + '</span>' +
+      '</div>' +
+      rateHtml +
+      ((isActive || isPaused) ? '<div class="timer-label">' + timerLabel + '</div><div class="timer-display ' + timerClass + '" id="timer-' + st.id + '">' + fmtDuration(timerMs) + '</div>' : '') +
+      pauseTimerHtml +
+      idleBadgeHtml +
+      runningCostHtml +
+      idleWarningHtml +
+      gameHtml +
+      '<div class="station-actions">' + actionsHtml + '</div>' +
+    '</div>'
+  );
+}
+
+// ── Tick - update timers every second ──
+function tick() {
+  for (var i = 0; i < stations.length; i++) {
+    var st = stations[i];
+    if (st.status !== 'active' && st.status !== 'paused') continue;
+
+    // Update session timer
+    var timerEl = document.getElementById('timer-' + st.id);
+    if (timerEl) {
+      timerEl.textContent = fmtDuration(getElapsedMs(st));
+    }
+
+    // Record idle event when pause crosses grace threshold
+    if (st.status === 'paused' && st.session) {
+      var pauseElapsed = getPauseElapsedMs(st);
+      var graceMs = settings.gracePeriod * 60000;
+      if (pauseElapsed > graceMs) {
+        if (!st.session.idleEvents) st.session.idleEvents = [];
+        // Only record once per pause
+        var lastEvent = st.session.idleEvents.length > 0 ? st.session.idleEvents[st.session.idleEvents.length - 1] : null;
+        if (!lastEvent || lastEvent.pauseStartTs !== st.session.pauseStartTs) {
+          st.session.idleEvents.push({
+            pauseStartTs: st.session.pauseStartTs,
+            crossedAt: Date.now(),
+          });
+          persistStations();
+        }
+      }
+    }
+
+    // Update running cost
+    var card = document.getElementById('card-' + st.id);
+    if (!card) continue;
+
+    var costEl = card.querySelector('[data-role="running-cost"]');
+    if (costEl) {
+      var mins = calcBillableMinutes(getElapsedMs(st));
+      costEl.innerHTML = '<span>Running </span>' + fmtINR(mins * st.rate);
+    }
+
+    // Update pause-specific elements
+    if (st.status === 'paused') {
+      var pe = getPauseElapsedMs(st);
+      var graceMs2 = settings.gracePeriod * 60000;
+
+      // Update pause duration
+      var pauseDurEl = card.querySelector('[data-role="pause-duration"] .font-mono');
+      if (pauseDurEl) {
+        pauseDurEl.textContent = fmtDuration(pe);
+      }
+
+      // Update idle warning
+      var warnEl = card.querySelector('[data-role="idle-warning"]');
+      if (warnEl) {
+        if (pe > graceMs2) {
+          var overMs = pe - graceMs2;
+          // Check if currently showing grace countdown (upgrade to fee active)
+          if (!warnEl.querySelector('.fee-amount')) {
+            warnEl.outerHTML =
+              '<div class="idle-warning" data-role="idle-warning">' +
+                '<span>&#9888;</span> Idle fee active! <span class="fee-amount">' + fmtINR(settings.idleFee) + '</span> will be added. ' +
+                '<span class="font-mono" style="margin-left:auto">' + fmtDuration(overMs) + ' over grace</span>' +
+              '</div>';
+          } else {
+            // Just update the over-grace timer
+            var monoSpan = warnEl.querySelector('.font-mono');
+            if (monoSpan) monoSpan.textContent = fmtDuration(overMs) + ' over grace';
+          }
+        } else {
+          // Still in grace - update countdown
+          var remaining = graceMs2 - pe;
+          var monoSpan2 = warnEl.querySelector('.font-mono');
+          if (monoSpan2) monoSpan2.textContent = fmtDuration(remaining);
+        }
+      }
+    }
+  }
+}
+
+// ── Keyboard shortcut: Escape closes modals ──
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.show').forEach(function(m) {
+      m.classList.remove('show');
+    });
+  }
+});
+
+// ── Init ──
+function init() {
+  renderAll();
+  tickInterval = setInterval(tick, 1000);
+}
+
+init();
+</script>
+</body>
+</html>
